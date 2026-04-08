@@ -1,0 +1,35 @@
+services:
+  node-red:
+    image: nodered/node-red:latest
+    container_name: email-summary-bot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1880:1880"
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ}
+      NODE_RED_CREDENTIAL_SECRET: ${NODE_RED_CREDENTIAL_SECRET}
+      NODE_RED_ADMIN_USER: ${NODE_RED_ADMIN_USER}
+      NODE_RED_ADMIN_PASS: ${NODE_RED_ADMIN_PASS}
+      GMAIL_EMAIL: ${GMAIL_EMAIL}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD}
+      GMAIL_IMAP_HOST: ${GMAIL_IMAP_HOST}
+      GMAIL_IMAP_PORT: ${GMAIL_IMAP_PORT}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL}
+      POLL_CRON: ${POLL_CRON}
+    volumes:
+      - node_red_data:/data
+      - ./node-red/settings.js:/data/settings.js:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:1880/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  node_red_data:
